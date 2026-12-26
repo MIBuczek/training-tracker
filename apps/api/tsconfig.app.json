@@ -5,7 +5,9 @@
     "types": ["node"],
     "module": "node16",
     "moduleResolution": "node16",
-    "target": "es2022"
+    "target": "es2022",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
   },
   "include": ["src/**/*.ts"],
   "exclude": ["jest.config.ts", "src/**/*.spec.ts", "src/**/*.test.ts"]

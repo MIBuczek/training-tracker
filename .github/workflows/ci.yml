@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Typecheck, lint, and unit tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+
+      - name: Enable Yarn Classic
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Typecheck web
+        run: yarn nx typecheck web
+
+      - name: Typecheck API
+        run: yarn tsc --noEmit -p apps/api/tsconfig.app.json
+
+      - name: Lint
+        run: yarn lint
+
+      - name: API unit tests
+        run: yarn nx test api --runInBand
+
+      - name: Web unit tests
+        run: yarn nx test web

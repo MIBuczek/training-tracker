@@ -1,6 +1,10 @@
 node_modules
+.idea/
 dist
 .nx
 coverage
+.nyc_output
 *.log
 .DS_Store
+
+vite.config.*.timestamp*

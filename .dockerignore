@@ -1,0 +1,10 @@
+.git
+.github
+.junie
+.nx
+coverage
+dist
+node_modules
+tmp
+**/.nyc_output
+**/coverage

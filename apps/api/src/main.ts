@@ -1,10 +1,10 @@
-import { createServer } from 'node:http';
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app/app.module';
 
-const server = createServer((_request, response) => {
-  response.writeHead(200, { 'content-type': 'application/json' });
-  response.end(JSON.stringify({ service: 'training-tracker-api', status: 'ok' }));
-});
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  await app.listen(Number(process.env['PORT'] ?? 3000));
+}
 
-server.listen(3000, () => {
-  console.log('Training Tracker API listening on http://localhost:3000');
-});
+void bootstrap();
