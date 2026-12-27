@@ -1,13 +1,15 @@
 describe('web', () => {
   beforeEach(() => cy.visit('/'));
 
-  it('renders the welcome heading', () => {
-    cy.get('h1').should('be.visible').and('contain.text', 'Welcome web');
+  it('renders the mock sign-in screen', () => {
+    cy.get('h1').should('be.visible').and('contain.text', 'Bardzo Ludzki Trener');
+    cy.contains('h2', 'Zaloguj się').should('be.visible');
   });
 
-  it('reveals project-specific details when expanded', () => {
-    cy.contains('summary', 'View project details').click();
+  it('opens the trainee calendar from mock navigation', () => {
+    cy.contains('nav button', 'Podopieczny').click();
 
-    cy.get('details').contains('nx show project web').should('be.visible');
+    cy.contains('h2', 'Mój grafik').should('be.visible');
+    cy.contains('h2', 'Twój miesiąc').should('be.visible');
   });
 });

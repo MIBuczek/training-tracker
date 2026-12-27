@@ -23,6 +23,10 @@ yarn nx serve api
 The API starter is available at `http://localhost:3000`.
 The React/Vite web app is available at `http://localhost:4200`.
 
+### Web translations
+
+The web app uses `i18next` and `react-i18next` for UI translations. Polish (`pl`) is the default language and English (`en`) is available from the language selector. Add or update locale resources in `apps/web/src/i18n.ts` and use `useTranslation()` in React components for translated UI strings; avoid embedding user-facing copy directly in new components.
+
 ### Run with Docker Compose and Nginx
 
 Docker Compose builds the PWA and NestJS API, serves the static PWA through Nginx, and routes requests under `/api/` to the API. It also starts PostgreSQL on the private Compose network and stores database files in the persistent `postgres_data` volume. Only Nginx is published to the host; neither the API nor database ports are exposed. The API waits for PostgreSQL to pass its readiness check and uses `DATABASE_URL` to connect.
