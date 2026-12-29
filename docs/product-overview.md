@@ -2,7 +2,7 @@
 
 **Status:** Working reference document; scope and rules below do not by themselves authorize implementation.
 
-**Last updated:** 2026-12-28
+**Last updated:** 2026-12-29
 
 **Status labels:** **Implemented** describes the repository state, **Selected** describes the chosen technical or product direction, **Proposed** requires approval, and **Open** requires a product-owner decision.
 
@@ -38,15 +38,16 @@ Sign-in, product roles, invitations, groups, schedules, reservations, packages, 
 
 ### Product direction
 
-- **Confirmed:** each account has exactly one role, `ADMIN` or `USER`; admins manage users and roles.
+- **Confirmed:** each account has exactly one role, `ADMIN` or `USER`, assigned when the account is created. An administrator may invite either role; ordinary role changes are not allowed. The one-time administrator-recovery command is the sole post-creation role-change exception.
 - **Confirmed:** admin-created invitations create pending users, who activate after their first successful Entra sign-in with the exact verified invitation email. Invitations expire after seven days; resend revokes the previous link. Email is sent automatically; WhatsApp uses manually shared links.
-- **Confirmed:** admins alone suspend/reactivate accounts. Recovery directs users to an administrator. Deactivation retains history, releases group capacity, and anonymizes identifiers under an approved retention policy; exact legal retention periods remain open. No user data-export feature is required.
-- **Account lifecycle:** `PENDING_INVITATION` becomes `ACTIVE` after first successful sign-in with the exact Entra-verified invitation email. An administrator may transition an active account to `SUSPENDED` and reactivate a suspended account. Deactivation (`DEACTIVATED`) disables protected access, retains linked history, and releases group capacity; reactivation from deactivation is not defined. Invitations do not assign group membership; an administrator assigns membership separately.
+- **Confirmed:** only admins may suspend, reactivate, or deactivate accounts; users cannot deactivate themselves and contact an administrator for access recovery. If all admins lose access, an operator with a dedicated Azure RBAC assignment may run a one-time command targeting a verified Entra `(issuer, subject)`. It may create an `ADMIN` account if no local identity exists or reactivate/promote a matching suspended/deactivated account; this is the only post-creation role-change exception. The command records operator, target identity, before/after status and role, timestamp, outcome, and required incident reference. The exact runbook remains to be specified. Deactivation retains history, releases group capacity, and anonymizes identifiers under an approved retention policy; exact legal retention periods remain open and tracked for follow-up, not a launch gate. No user data-export feature is required.
+- **Account lifecycle:** `PENDING_INVITATION` becomes `ACTIVE` after first successful sign-in with the exact Entra-verified invitation email. An administrator may transition an active account to `SUSPENDED` and reactivate a suspended account. Deactivation (`DEACTIVATED`) disables protected access, retains linked history, and releases group capacity. An administrator may reactivate a deactivated account after identity verification, but former group memberships are not restored automatically and must be reassigned subject to capacity. Invitations do not assign group membership; an administrator assigns membership separately.
+- **Confirmed access baseline:** admins have application-wide user/group management access, and the system must retain at least one active admin. Users see their own records and only their current membership status; stopped-membership history is not shown. Active and paused group members can see that group’s published sessions, member display names, and participant names, but not another person’s absence/reservation status, email, or phone. Stopped membership ends group-content access. Users see their own package offer/price snapshot, payment confirmation, expiry, eligibility, and session usage, plus their own admin-recorded program progress.
 - **Selected in ADR 0010:** Entra External ID brokers Google and Microsoft sign-in. The UI presents these options; a phone field is needed only if required by a configured challenge/recovery flow. Phone/SMS is not a separate phone-first sign-in method. MFA method availability depends on tenant configuration and must be verified before deployment.
 - The API must validate access tokens (issuer, audience, signature/JWKS, expiry, and required claims), not ID tokens. Local roles come from the database/API, never from browser-controlled values.
 - External identities are mapped using stable `(issuer, subject)` values. Accounts must not be automatically linked based only on email; another provider is linked only through an explicit authenticated flow.
-- **Confirmed:** first-admin bootstrap uses a deployment-configured email allowlist, disabled after successful bootstrap, with operator-led recovery. Branding comes from non-secret public runtime JSON; any remaining tenant/deployment secret contract is open.
-- Production authentication configuration must fail closed if issuer, audience, or scope is missing or invalid; the public health check may remain available. `401` means a missing/invalid session; `403` means an authenticated user lacks permission.
+- **Confirmed:** first-admin bootstrap uses a deployment-configured email allowlist, disabled after successful bootstrap, with one-time operator-command recovery. Branding comes from non-secret public runtime JSON.
+- The PWA receives non-secret Entra authority, client ID, API audience, and scope through public runtime JSON. API token-validation settings are supplied through server deployment configuration; secrets remain in a secret store. Production authentication configuration must fail closed if issuer, audience, or scope is missing or invalid; the public health check may remain available. `401` means a missing/invalid session; `403` means an authenticated user lacks permission.
 - Do not store tokens or private API responses in the service worker, precache, or offline storage. Sign-out/offline behavior must not expose private data from cache.
 
 See [ADR 0010](adr/0010-authentication-architecture.md) and the Authentication milestone issues for details.
@@ -55,23 +56,23 @@ See [ADR 0010](adr/0010-authentication-architecture.md) and the Authentication m
 
 ### Accounts and invitations
 
-An administrator creates a pending account, assigns its single role, and sends an invitation. Email is delivered automatically; WhatsApp is manual link sharing, not an integration. Invitations expire after seven days; resending revokes the prior link. Acceptance requires the exact Entra-verified invitation email and activates the existing pending account. Admins can view invitation delivery status.
+An administrator creates a pending account, assigns its single immutable role (`ADMIN` or `USER`), and sends an invitation. Email is delivered automatically; WhatsApp is manual link sharing, not an integration. Invitations expire after seven days; resending revokes the prior link. Acceptance requires the exact Entra-verified invitation email and activates the existing pending account. Invitations do not assign group membership. Admins can view invitation delivery status.
 
 ### Groups and calendar
 
 - Administrators manage groups and schedules.
-- Admins assign users to groups; a user may belong to multiple groups. Pause retains capacity, stop releases it, and resuming/rejoining requires admin approval. A user may request pause/stop; admin action applies it. On pause, admin decides whether existing reservations remain; stopping cancels future reservations and restores package reservations.
+- Admins assign users to groups; a user may belong to multiple groups. Pause retains capacity and read-only access to that group’s published calendar and member display names; stop releases capacity and ends group-content access. Resuming/rejoining requires admin approval. A user may request pause/stop, see pending/approved/declined status, and withdraw a pending request; admin action applies it. For each approved pause, the admin must explicitly choose whether existing reservations remain or are cancelled; cancellations restore package reservations under the normal rules. Stopping cancels future reservations and restores package reservations.
 - Each group has one explicit active-member capacity from 3–8, no guests, and no over-capacity exception. Capacity reduction below active membership is blocked. Groups are archived to retain history; deactivation releases capacity, while suspension retains it.
 - A recurring schedule is a rule/template, not a calendar event. It generates dated sessions shown on the calendar.
 - Use `Europe/Warsaw` local civil time through daylight-saving changes. Admin-maintained Polish national holidays automatically skip sessions; there are no training locations.
 - Recurrence changes update future sessions and preserve past sessions. Moving a session or future sessions for one group preserves reservations and emails affected users. Users see next-month sessions only after admin publication; no schedule versioning is used.
-- Admin-managed custom closure dates cancel all group sessions on that local date. Cancellation emails go to affected users; cancellation proceeds if email fails and retries asynchronously. Cancellation delivery status is not exposed in the admin UI.
+- Admin-managed custom closure dates cancel all group sessions on that local date. Cancellation emails go to affected users; cancellation proceeds if email fails and retries asynchronously. Exhausted retries go to a dead-letter queue and create an in-app admin alert with a minimal failure summary and retry action. Invitation delivery status is visible in the admin UI; cancellation delivery status is not.
 - The calendar shows one navigable month at a time, with consistent group colors.
 
 ### Reservations, absences, and attendance
 
 - Active group members are automatically reserved for regular sessions, but an uncovered session has no reservation until an admin assigns package coverage. Users have no self-service session booking; admins schedule individual sessions for active users. Group sessions require active group membership; overlapping assignments are prevented and there is no waitlist.
-- Users report absences at least 16 hours before start, inclusive at exactly 16 hours; timely absence restores the package reservation. Late cancellation and no-show consume it without an extra charge. Admin cancellations restore reservations.
+- Users may report, correct, or withdraw their own absence before session start, but cannot change the underlying session assignment. Members can see participant names but not other users’ absence/reservation status. At least 16 hours' notice, inclusive at exactly 16 hours, restores the package reservation; late cancellation and no-show consume it without an extra charge. Admin cancellations restore reservations.
 - Completion consumes reservations for all booked users; admins may reverse completion with minimal history. There is no per-user attendance workflow.
 
 ### Packages and payment confirmation
@@ -83,9 +84,9 @@ An administrator creates a pending account, assigns its single role, and sends a
 
 ### Profile, preferences, and individual plans
 
-- Users edit display name, optional phone, account-level theme, and language; admins manage email/roles. Polish is default with English available; theme options are System/Light/Dark with System default.
-- Onboarding may collect optional free-text prior-training history. Admins create structured exercise/goal programs and record completion status/date. Individual sessions are admin-scheduled for active users and follow the same package and cancellation rules.
-- Optional injury/constraint notes require explicit user consent; only admins may read/edit them, and notes are removed when consent is withdrawn. Avoid unnecessary medical details; exact legal retention periods are deferred.
+- Users edit display name, optional phone, account-level theme, and language; admins manage email and assign the immutable role at account creation. Users cannot deactivate their own account; only admins can deactivate/reactivate accounts. Polish is default with English available; theme options are System/Light/Dark with System default.
+- Onboarding may collect optional free-text prior-training history; admins create/edit it and users may view their own history. Admins create structured exercise/goal programs and record completion status/date. Individual sessions are admin-scheduled for active users and follow the same package and cancellation rules.
+- Optional injury/constraint notes require explicit user consent; only admins may read/edit them, and notes are removed when consent is withdrawn. A user submits a withdrawal request for admin review and can see whether it is pending, approved, or declined. Avoid unnecessary medical details; exact legal retention periods are deferred.
 
 ## 5. Domain model — proposal, not an implemented schema
 
@@ -191,8 +192,9 @@ This is a selected design, not implemented or deployed infrastructure. Notificat
 
 ## 8. Open decisions before implementation
 
-- Exact legal retention periods and any remaining tenant/deployment secret contract await review; do not invent them.
-- Detailed resource-level permissions, runtime configuration validation, and implementation details remain to be specified.
+- Exact legal retention periods await review; do not invent them. Approval is tracked as a follow-up, not a production-launch gate; use data minimization and documented interim handling. Exact deployment variable names and secret-store wiring remain implementation details.
+- Fine-grained resource/action authorization beyond the confirmed user-facing baseline remains open. The operator recovery runbook remains to be specified, including execution safeguards; its authority, permitted state changes, and audit fields are decided.
+- Email delivery uses a dead-letter queue and admin alert after automatic retries are exhausted. Administrators manage email templates; invitation delivery status is visible in the app, while cancellation delivery status is not.
 - No vacation requests, SMS MFA, waitlists, WhatsApp integration, in-app refunds, monthly balances, separate make-up entitlements, training locations, or user-initiated booking are in launch scope.
 
 The detailed decision record is in the [requirements questions](specs/open-requirements-questions.md). Domain details are in the [data model](specs/user-and-domain-data-model.md); UX and product rules are in the [training-management requirements](specs/training-management-requirements.md).

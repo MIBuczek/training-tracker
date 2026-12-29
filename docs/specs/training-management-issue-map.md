@@ -5,14 +5,14 @@ The GitHub issues linked from this document are planning work items; they must f
 
 ## GitHub issue breakdown
 
-1. [Define safe `ADMIN`/`USER` role assignment and administration (#5)](https://github.com/MIBuczek/training-tracker/issues/5) — one role per account; email-allowlist first-admin bootstrap, disabled after success.
-2. [Approve training domain model and product policy decisions (#16)](https://github.com/MIBuczek/training-tracker/issues/16) — maintain the decision record and preserve legal retention/configuration items as deferred.
-3. [Define the user, profile, and identity data model (#24)](https://github.com/MIBuczek/training-tracker/issues/24) — account fields, invitation lifecycle, preferences, and consent-limited sensitive notes.
+1. [Define safe `ADMIN`/`USER` role assignment and administration (#5)](https://github.com/MIBuczek/training-tracker/issues/5) — role assigned at account creation; emergency operator recovery is the only post-creation change.
+2. [Approve training domain model and product policy decisions (#16)](https://github.com/MIBuczek/training-tracker/issues/16) — maintain the decision record; fine-grained rules and legal retention durations remain open/deferred.
+3. [Define the user, profile, and identity data model (#24)](https://github.com/MIBuczek/training-tracker/issues/24) — account/profile permissions, invitation lifecycle, preferences, and consent-limited sensitive notes.
 4. [Define group, membership, and schedule data model (#23)](https://github.com/MIBuczek/training-tracker/issues/23) — capacity 3–8, membership lifecycle, `Europe/Warsaw`, Polish holidays, recurrence, and dated sessions.
 5. [Define user, profile, group and membership data model (#11)](https://github.com/MIBuczek/training-tracker/issues/11) — conceptual model aligned to approved product scope, not schema implementation.
-6. [Implement group configuration and membership lifecycle (#20)](https://github.com/MIBuczek/training-tracker/issues/20) — admin-assigned memberships, pause/stop, approvals, and capacity safeguards.
+6. [Implement group configuration and membership lifecycle (#20)](https://github.com/MIBuczek/training-tracker/issues/20) — admin-assigned memberships, pause/stop request status/withdrawal, group visibility, per-pause reservation choice, and capacity safeguards.
 7. [Implement recurring schedules and monthly publication (#13)](https://github.com/MIBuczek/training-tracker/issues/13) — future-session updates, admin publication, holiday skips, closures, cancellation notifications.
-8. [Implement absence reporting and package restoration rules (#17)](https://github.com/MIBuczek/training-tracker/issues/17) — inclusive 16-hour cutoff; timely absence restores package reservation; no separate make-up credits.
+8. [Implement absence reporting and package restoration rules (#17)](https://github.com/MIBuczek/training-tracker/issues/17) — user-managed absence reports, private absence status, inclusive 16-hour cutoff, and package restoration; no separate make-up credits.
 9. [Implement automatic reservations and cancellation (#22)](https://github.com/MIBuczek/training-tracker/issues/22) — automatic group reservations, admin package allocation, uncovered-session alert, no user booking/waitlist.
 10. [Replace monthly balance assumptions with package-only finance scope (#21)](https://github.com/MIBuczek/training-tracker/issues/21) — scenario coverage for package purchase, allocation, expiry, cancellation, and correction; no monthly debt/balance.
 11. [Align payment records and finance views with package purchase confirmation (#14)](https://github.com/MIBuczek/training-tracker/issues/14) — full-payment confirmation stored on purchase; no separate payment ledger or methods.

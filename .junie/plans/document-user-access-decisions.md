@@ -8,7 +8,7 @@ sessionId: session-261226-170600-1w6x
 
 - The product has exactly one role per account: `ADMIN` or `USER`.
 - User accounts, invitations, groups, schedules, package behavior, individual programs, and notifications follow the approved scope in `docs/product-overview.md` and the detailed requirements.
-- Keep unresolved authorization boundaries and legal retention periods explicitly deferred.
+- Record the newly decided user-facing `ADMIN`/`USER` permissions and recovery exception; keep fine-grained implementation details and legal retention durations explicitly deferred.
 
 ### Scope boundary
 
@@ -20,14 +20,14 @@ sessionId: session-261226-170600-1w6x
 ### Current state
 
 - Core product documents reflect the approved `ADMIN`/`USER` scope, but review found a conflicting group-owner requirement, no canonical account lifecycle, and ambiguity about group membership during invitation.
-- The permission matrix is deferred, but the checklist should not imply that detailed permissions are fully settled.
+- User-facing visibility and self-service boundaries are being settled incrementally; enforcement details and legal retention durations remain deferred.
 - Older plans, the starter Prisma schema, and mock UI use legacy role terminology; they must be clearly marked as non-authoritative rather than silently treated as current scope.
 - The detailed requirements reference a handoff file not present in the repository, and the overview/data-model ER diagrams should agree.
 
 ### Proposed documentation changes
 
 - Remove or define the unsupported group-owner requirement; specify canonical account states and transitions; state that invitation acceptance does not assign group membership.
-- Keep the exact `ADMIN`/`USER` permission matrix explicitly deferred and correctly represented in the approval checklist.
+- Distinguish decided user-facing permissions from any remaining authorization implementation details in the approval checklist.
 - Reconcile diagrams and source references; label old plans, Prisma starter, and mock UI as illustrative/non-authoritative without changing application behavior or schema.
 
 # Validation
@@ -62,3 +62,33 @@ The primary documents and secondary-artifact notices agree with the approved sco
 
 - Cross-check the overview, requirements, questions, model, issue map, relevant plans, Prisma schema comment, and mock UI labels/notes.
 - Run Prettier on changed Markdown and `git diff --check`; confirm no runtime/schema implementation files were changed.
+
+### ✓ Step 4: Record newly resolved authorization and operational decisions
+
+The decisions collected during the blocker review are reflected in the authoritative product documents and directly related GitHub issues.
+
+- Record user/group visibility, global administrator scope, last-admin protection, consent-withdrawal handling, and program/package visibility.
+- Record deactivated-account reactivation and membership behavior, operator recovery, auth configuration delivery, notification operations, and pause-reservation handling.
+- Keep legal retention periods deferred; do not change runtime behavior, Prisma schema, migrations, or infrastructure.
+
+### ✓ Step 5: Validate the updated references
+
+Updated product documents and GitHub issue references agree with the decisions collected.
+
+- Cross-check the product overview, detailed requirements, decision checklist, model, and relevant ADR/issue map.
+- Verify directly related GitHub issue updates and run Prettier checks plus `git diff --check`.
+
+### ✓ Step 6: Record the latest permission and recovery decisions
+
+The product references and directly related issues capture the decisions collected in the latest blocker pass.
+
+- Record role assignment only at account creation, additional admin invitations, admin-controlled email/deactivation, group visibility by membership state, absence privacy, membership request status/withdrawal, and training-history editing.
+- Record the recovery-only role-change exception, recovery of matching suspended/deactivated identities, required audit fields, and retention approval as a tracked follow-up rather than a launch gate.
+- Keep legal retention periods deferred; do not change runtime behavior, Prisma schema, migrations, or infrastructure.
+
+### ✓ Step 7: Validate the latest references
+
+Updated product documents and directly related GitHub issues agree with the latest decisions.
+
+- Cross-check the overview, requirements, questions, model, and relevant issue map/ADR references.
+- Verify directly related GitHub issue updates and run Prettier checks plus `git diff --check`.
