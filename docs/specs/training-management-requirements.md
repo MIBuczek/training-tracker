@@ -1,7 +1,7 @@
 # Training management product requirements
 
 **Status:** Product scope decisions recorded; detailed implementation remains out of scope.
-**Source:** `handoff-bardzo-ludzki-trener 2.md`  
+**Source:** Product-owner decisions consolidated in this repository. The original handoff was provided externally and is not included in this repository.
 **Scope:** Product behavior and acceptance constraints; this document does not authorize implementation, Prisma changes, or migrations.
 
 **Document role:** Detailed requirements companion to the [Training Tracker product overview](../product-overview.md), which is the maintained high-level reference. Keep detailed rules and open questions here; record approved scope changes in both documents.
@@ -15,9 +15,10 @@ Provide a mobile-first PWA for administrators and users to manage groups, schedu
 - Each account has exactly one role: `ADMIN` or `USER`. Administrators manage users, assign roles, manage groups/schedules/offers/invitations, allocate packages, and record confirmations according to the approved policies.
 - The first administrator is identified by a deployment-configured email allowlist, disabled after successful bootstrap; operator-led recovery is used if all admins lose access. Branding is supplied through non-secret public runtime JSON. Any remaining tenant/deployment secret contract is deferred.
 - Admin-created invitations create pending local users immediately. Email is sent automatically; the pending user is activated after first successful Entra sign-in only when the verified email exactly matches the invitation. Links expire after seven days; resend revokes the previous link. WhatsApp is manual link sharing. No public self-sign-up or SMS MFA at launch.
+- Canonical account states are `PENDING_INVITATION`, `ACTIVE`, `SUSPENDED`, and `DEACTIVATED`. Matching invitation sign-in activates the pending account; admins may suspend/reactivate active accounts. Deactivated accounts cannot access protected features; no in-app reactivation path is defined. Invitation acceptance does not assign group membership; admins assign membership separately.
 - Administrators alone suspend/reactivate accounts and manage email/roles. Users may request group pause/stop; admins approve and apply the change. Recovery directs users to contact an administrator. Deactivation retains history, releases group capacity, and anonymizes identifiers under a legally approved retention schedule. No user data export is required.
 - Users edit display name, optional phone, account-level theme, and language. Administrators alone read/edit optional injury/constraint notes, collected only with explicit user consent and removed when consent is withdrawn. Exact retention durations remain deferred.
-- Users may belong to multiple groups. Each group has one assigned administrator owner. Individual programs and admin-scheduled sessions are available to active users without requiring group membership.
+- Users may belong to multiple groups. Individual programs and admin-scheduled sessions are available to active users without requiring group membership. No separate group-owner role or ownership restriction is defined; detailed resource-level permissions remain deferred.
 
 Groups have a configurable display identity, an explicit active-member capacity from 3–8, no guests, and no over-capacity exception. Capacity reduction below active membership is blocked. Admins assign memberships. Groups are archived rather than deleted, preserving history; locations are not in launch scope.
 
@@ -63,7 +64,7 @@ Groups have a configurable display identity, an explicit active-member capacity 
 ## Open and deferred items
 
 - Exact legal retention periods and any remaining tenant/deployment secret contract require review; do not invent them.
-- Detailed resource-level permissions, configuration file contract beyond public branding/runtime bootstrap distinction, and implementation details remain to be specified.
+- Detailed resource-level permissions, configuration file contract beyond public branding/runtime bootstrap distinction, the operator recovery procedure, and implementation details remain to be specified.
 - No vacation requests, SMS MFA, waitlists, WhatsApp integration, in-app refunds, monthly balances, separate make-up entitlements, or user-initiated booking are included at launch.
 - The full decision record is in [`open-requirements-questions.md`](open-requirements-questions.md); keep the overview and conceptual model aligned. The Prisma schema remains provisional and is not approved by this requirements document.
 

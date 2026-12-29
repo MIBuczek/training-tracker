@@ -1,3 +1,5 @@
+> **Historical planning artifact — superseded.** Its coach/trainee roles, group-scoped invitations, and proposed schema work do not describe the approved product scope. Use [`docs/product-overview.md`](../../docs/product-overview.md), its detailed specifications, and the Authentication GitHub milestone as current references.
+
 # Requirements
 
 ### Goal
@@ -61,7 +63,7 @@ Agree a durable first version of the application user/profile data model before 
 
 # Delivery Steps
 
-###   Step 1: Confirm the user/account and enrollment contract
+### Step 1: Confirm the user/account and enrollment contract
 
 The agreed account fields, lifecycle, identity mapping, and profile-on-registration behavior are documented before schema work begins.
 
@@ -69,7 +71,7 @@ The agreed account fields, lifecycle, identity mapping, and profile-on-registrat
 - Decide coach/trainee dual-role behavior, email uniqueness/change policy, invitation lifecycle, and whether trainee answers are optional.
 - Keep coach role assignment and account disable/deletion rules explicit; do not let self-registration select privileged roles.
 
-###   Step 2: Define group membership and invitation relationships
+### Step 2: Define group membership and invitation relationships
 
 The model supports coach-invited trainees and membership in the groups needed by training and make-up flows.
 
@@ -77,7 +79,7 @@ The model supports coach-invited trainees and membership in the groups needed by
 - Specify group-scoped invite contact, hashed single-use token, expiry, revocation, and redemption behavior.
 - Confirm membership is distinct from a session booking or cross-group reservation.
 
-###   Step 3: Approve profile scope and sensitive-data boundary
+### Step 3: Approve profile scope and sensitive-data boundary
 
 The initial trainee profile stores only approved open-ended onboarding answers and excludes unapproved sensitive measurements/health fields.
 
@@ -85,7 +87,7 @@ The initial trainee profile stores only approved open-ended onboarding answers a
 - Exclude body measurements and do not require a fixed experience-level choice.
 - Defer injuries/health information until purpose, consent/legal basis, coach access, retention, and deletion are approved.
 
-###   Step 4: Implement and validate the Prisma data model
+### Step 4: Implement and validate the Prisma data model
 
 The approved account/profile/membership schema is migrated safely and covered by focused data-layer tests.
 

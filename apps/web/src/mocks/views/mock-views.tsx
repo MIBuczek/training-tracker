@@ -1,3 +1,4 @@
+// Illustrative prototype screens only; labels and flows do not define approved product roles or behavior.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {

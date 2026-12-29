@@ -1,3 +1,5 @@
+// Provisional starter schema only. The approved domain model is documented in docs/specs/user-and-domain-data-model.md;
+// do not treat the COACH/TRAINEE enum or current fields as approved product roles or production schema.
 generator client {
   provider = "prisma-client-js"
 }

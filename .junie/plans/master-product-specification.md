@@ -4,6 +4,8 @@ sessionId: session-261226-170600-1w6x
 
 # Requirements
 
+> **Historical execution plan — completed and superseded.** The maintained product reference is [`docs/product-overview.md`](../../docs/product-overview.md); consult its linked specifications for current decisions and open items.
+
 ### Goal
 
 Reconcile the maintained Training Tracker product documentation and related planning issues with the decisions collected in the blocker-by-blocker scope review. Keep this documentation-only; do not implement application behavior or database changes.
@@ -78,6 +80,7 @@ The outbox and queue make notification delivery retryable without making session
 # Delivery Steps
 
 ### ✓ Step 1: Reconcile the decision checklist and detailed requirements
+
 The approved launch policies replace stale open questions and conflicting monthly-billing, make-up, and booking assumptions.
 
 - Update `docs/specs/open-requirements-questions.md` with the confirmed account/identity, group membership/capacity, Europe/Warsaw/holiday, schedule/cancellation, package-only finance, individual-program, notification, localization, and out-of-scope decisions.
@@ -85,6 +88,7 @@ The approved launch policies replace stale open questions and conflicting monthl
 - Preserve exact legal retention periods and any remaining tenant/config details as deferred; clearly distinguish policy decisions from implementation status.
 
 ### ✓ Step 2: Align the product overview, model proposal, and ADR
+
 The primary product reference and conceptual model describe one consistent launch scope and selected architecture.
 
 - Update `docs/product-overview.md` and `docs/specs/user-and-domain-data-model.md` with single-role accounts, invitations, membership lifecycle, group/session rules, package purchase/allocations, individual exercise programs, sensitive-note limits, and notification handling.
@@ -93,6 +97,7 @@ The primary product reference and conceptual model describe one consistent launc
 - Update `docs/adr/0010-authentication-architecture.md` only for confirmed role/bootstrap wording; preserve Entra/MSAL/session and PostgREST security decisions.
 
 ### ✓ Step 3: Synchronize planning issues and validate documentation
+
 The issue map and affected GitHub issues point to the aligned decisions without authorizing runtime implementation.
 
 - Update `docs/specs/training-management-issue-map.md` and relevant existing issues (including #5, #14–#26 where applicable) to replace stale scope and retain clear design-versus-implementation boundaries.

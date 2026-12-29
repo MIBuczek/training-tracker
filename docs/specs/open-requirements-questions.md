@@ -14,13 +14,13 @@ Record future answers as **Decided**, **Proposed**, or **Deferred**, with the de
 
 1. **Decided:** Each account has exactly one role, `ADMIN` or `USER`; admins manage users and roles. Detailed authorization boundaries belong to their own design work.
 2. **Decided:** First-admin bootstrap uses a deployment-configured email allowlist, is disabled after successful bootstrap, and recovery is operator-led. **Open:** Any remaining non-secret/secret configuration contract and exact operational recovery procedure.
-3. **Decided:** Admin-created invitations create pending local users; the invitee's first successful sign-in with the exact Entra-verified invitation email accepts and activates that same user. Public self-sign-up is not in launch scope.
+3. **Decided:** Admin-created invitations create pending local users; the invitee's first successful sign-in with the exact Entra-verified invitation email accepts and activates that same user. Invitation acceptance does not assign group membership; an administrator assigns membership separately. Public self-sign-up is not in launch scope.
 4. **Decided:** Admins manage email and roles and alone suspend/reactivate accounts. Recovery directs users to contact an administrator. Deactivation retains history, releases group capacity, and anonymizes identifiers under an approved retention policy.
 5. **Decided:** Display name and phone are profile fields; phone is optional. Users edit display name, phone, theme, and language; admins manage email and roles. Preferences are account-level.
 6. **Decided:** A second provider may be linked only through an explicit authenticated linking flow. An invitation accepts only an exact matching Entra-verified email; mismatches go to administrator support.
 7. **Decided:** Invitations are emailed automatically, expire after seven days, and resending revokes the previous link. Admins can view invitation delivery status. WhatsApp is manual link sharing, not an integration.
 8. **Decided:** Users can request pause/stop, with admin action required. Pausing retains capacity; stopping releases capacity. Resume/rejoin requires admin approval. Admin decides whether pause retains existing reservations; stopping cancels future reservations and restores package reservations under the normal rules.
-9. **Decided:** Unknown, suspended, or deactivated local accounts cannot access protected features; locked-out users contact an administrator.
+9. **Decided:** Canonical account states are `PENDING_INVITATION`, `ACTIVE`, `SUSPENDED`, and `DEACTIVATED`. Successful matching invitation sign-in transitions pending to active; admins may suspend/reactivate active accounts. Deactivated accounts cannot access protected features and have no in-app reactivation path defined; locked-out users contact an administrator.
 10. **Deferred:** Exact retention durations for account identifiers and linked records await legal/privacy review. No user data-export feature is required.
 
 ## 2. Groups, schedules, and publication
@@ -79,11 +79,12 @@ Record future answers as **Decided**, **Proposed**, or **Deferred**, with the de
 ## Approval checklist before database design
 
 - [x] Enrollment, invitation acceptance, identity linking, and account lifecycle are decided; exact legal retention periods remain deferred.
-- [x] `ADMIN`/`USER` role cardinality and permissions at the policy level, first-admin allowlist lifecycle, and group membership lifecycle are recorded.
+- [x] `ADMIN`/`USER` role cardinality, first-admin allowlist lifecycle, and group membership lifecycle are recorded; detailed resource-level permissions remain deferred.
 - [x] `Europe/Warsaw` local time, Poland holiday handling, schedule publication/edit rules, and group capacity are decided.
 - [x] Reservation, absence, cancellation, completion, and no-attendance-workflow policies are decided.
 - [x] Package-only launch finance, purchase confirmation, price rounding, and correction history are recorded.
 - [x] Package eligibility, allocation, expiry, absence/cancellation, and refund exclusions are decided.
 - [x] Profile fields/preferences, sensitive-note consent/access, and account deactivation are decided; exact retention periods remain deferred.
 - [x] Vacation requests and other listed out-of-scope features are explicitly excluded.
+- [ ] Detailed `ADMIN`/`USER` resource-level permissions and operator recovery procedure are approved before authorization/recovery implementation.
 - [ ] Each decision is reflected consistently in the requirements and data-model proposal before schema/migration work begins.
