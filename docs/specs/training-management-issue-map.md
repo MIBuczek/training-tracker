@@ -32,3 +32,4 @@ The GitHub issues linked from this document are planning work items; they must f
 - Issue #15 verifies end-to-end behavior only after implementation is separately authorized and the relevant features exist.
 - Issue #12 records vacation requests as out of launch scope; custom service closure dates remain in schedule work.
 - Authentication is tracked separately in the existing Entra milestone. Do not duplicate its sign-in/token work here; consume the authenticated local user contract.
+- Design-issue consolidation: #11 (combined user/profile/group/membership model) is superseded by #24 (user/profile/identity) and #23 (group/membership/schedule); #19 is the profile-fields/sensitive-data detail within #24's scope. Do not run #11, #23, and #24 as independent parallel designs.
