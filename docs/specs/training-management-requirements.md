@@ -1,91 +1,82 @@
 # Training management product requirements
 
-**Status:** Draft for review  
+**Status:** Product scope decisions recorded; detailed implementation remains out of scope.
 **Source:** `handoff-bardzo-ludzki-trener 2.md`  
-**Scope:** Product behavior and acceptance constraints; this document does not authorize implementation or change financial rules.
+**Scope:** Product behavior and acceptance constraints; this document does not authorize implementation, Prisma changes, or migrations.
+
+**Document role:** Detailed requirements companion to the [Training Tracker product overview](../product-overview.md), which is the maintained high-level reference. Keep detailed rules and open questions here; record approved scope changes in both documents.
 
 ## Product goal
 
-Provide a mobile-first web app for a coach and trainees to manage small recurring training groups, a published schedule, absences, make-up sessions, extra reservations, trainee profiles, and payments. The schedule changes infrequently. Daily attendance-taking is explicitly not a product requirement.
+Provide a mobile-first PWA for administrators and users to manage groups, schedules, absences, profiles, package-funded sessions, and individual training programs. Daily per-user attendance-taking, monthly balances, and separate make-up credits are not launch requirements.
 
-## Roles and primary journeys
+## Roles, accounts, and primary journeys
 
-- **Coach:** reviews today's sessions and capacity; opens a group to see participants and payment state; opens a participant profile; adds participants; manages group/schedule details; drafts and explicitly publishes a future month; confirms payments (cash or BLIK) and can make a manual balance adjustment with a recorded reason.
-- **Trainee:** views their own group's schedule and clearly marked planned absences; reports an absence; sees eligible make-up/extra sessions in other groups; books or cancels according to the rules; views their profile and an itemized explanation of their balance.
-- A coach's dashboard is organized around today's schedule and group-level payment status, not a global finance roll-up.
+- Each account has exactly one role: `ADMIN` or `USER`. Administrators manage users, assign roles, manage groups/schedules/offers/invitations, allocate packages, and record confirmations according to the approved policies.
+- The first administrator is identified by a deployment-configured email allowlist, disabled after successful bootstrap; operator-led recovery is used if all admins lose access. Branding is supplied through non-secret public runtime JSON. Any remaining tenant/deployment secret contract is deferred.
+- Admin-created invitations create pending local users immediately. Email is sent automatically; the pending user is activated after first successful Entra sign-in only when the verified email exactly matches the invitation. Links expire after seven days; resend revokes the previous link. WhatsApp is manual link sharing. No public self-sign-up or SMS MFA at launch.
+- Administrators alone suspend/reactivate accounts and manage email/roles. Users may request group pause/stop; admins approve and apply the change. Recovery directs users to contact an administrator. Deactivation retains history, releases group capacity, and anonymizes identifiers under a legally approved retention schedule. No user data export is required.
+- Users edit display name, optional phone, account-level theme, and language. Administrators alone read/edit optional injury/constraint notes, collected only with explicit user consent and removed when consent is withdrawn. Exact retention durations remain deferred.
+- Users may belong to multiple groups. Each group has one assigned administrator owner. Individual programs and admin-scheduled sessions are available to active users without requiring group membership.
 
-## Initial group examples
-
-These are seed/reference examples, not hard-coded product rules:
-
-| Group          | Recurring schedule   |  Price | Standard capacity | Make-up allowed |
-| -------------- | -------------------- | -----: | ----------------: | --------------- |
-| Leśne Melepety | Tue/Thu 18:20        |    TBD |               TBD | Configurable    |
-| Fit Matki      | Mon/Wed 18:15        |    TBD |               TBD | Configurable    |
-| Stokrotki      | Mon 19:20, Wed 19:15 |    TBD |               TBD | Configurable    |
-| Forma          | Tue 19:20, Thu 19:30 |    TBD |               TBD | Configurable    |
-| Motylki        | Mon/Wed 17:10        | 60 PLN |                 4 | Configurable    |
-| Testosteron    | Tue/Thu 17:20        | 60 PLN |                 4 | No              |
-
-Each group has a configurable color and make-up policy. Group participant lists and the add-participant action take priority in the group view; group configuration is a secondary action. Show “Invite to group” only after the coach chooses “Add participant”. SMS/WhatsApp invitation links are desired, but delivery/provider details require separate implementation planning.
+Groups have a configurable display identity, an explicit active-member capacity from 3–8, no guests, and no over-capacity exception. Capacity reduction below active membership is blocked. Admins assign memberships. Groups are archived rather than deleted, preserving history; locations are not in launch scope.
 
 ## Schedule, attendance, absence, and reservation rules
 
-- A generated future month is a coach-owned draft until explicitly published. Draft edits must remain possible; never publish automatically.
-- Trainees can see the next month only after publication. Reservation availability follows the agreed month-start rule; its exact date/time and timezone must be confirmed before implementation.
-- A missed session without a timely reported absence counts as attended/chargeable, including a make-up session.
-- A regular absence must be reported at least 16 hours before the session.
-- A trainee may report absence from an extra paid session inside the 16-hour window, but must be warned that the fee is forfeited.
-- A trainee with make-up sessions owed cannot book an extra paid session.
-- A trainee in a flexible group can see bookable sessions in their own group. The separate Reservations view excludes their own group and lists eligible other groups, with month navigation, day filtering, an all-dates reset, group filters/colors, and session counts.
-- Testosteron does not accept make-up bookings. A trainee must be able to cancel a make-up/extra booking when its applicable policy permits; this specifically guards against the previously reported inability to cancel an outside-group booking.
-- Standard capacity is 4 or 6 in the reference examples. A member of the session's own group may exceed standard capacity when booking that group's own session. This exception must not remove or increase capacity for outside-group reservations. Define and test the exact outside-group admission rule before implementation.
-- No daily attendance workflow is to be introduced without renewed approval.
+- Use `Europe/Warsaw` local civil time for schedules, cutoffs, holidays, and package expiry; recurring sessions retain local clock time through daylight-saving changes. Administrators maintain Poland's national holidays, which automatically skip sessions.
+- A `GroupScheduleRule` is a recurring template, not itself a calendar event. Dated `TrainingSession` records are the individual occurrences shown on the calendar and are independently editable.
+- Schedule edits update existing future sessions and preserve past sessions; schedule versioning is not used. Moving one session or future sessions for one group preserves reservations and emails affected users.
+- Admins explicitly publish next-month sessions before users can see them. Admin-managed custom closure dates cancel all sessions across groups on that local date.
+- Session cancellations and custom closures email affected users. Cancellation takes effect even if email delivery fails; retry is asynchronous. Admin UI does not show cancellation delivery status.
+- Active group members are automatically reserved for regular group sessions. Admins assign package sessions to upcoming classes; an uncovered class is not reserved and raises an in-app admin alert. Users see assignments in-app, with no email per session.
+- Users have no self-service session booking at launch. Admins create individual sessions for active users; group reservations require active membership in that group. Prevent overlapping assignments. No waitlist.
+- Users report absences. At least 16 hours' notice, inclusive at exactly 16 hours, restores the package reservation. Late cancellation and no-show consume it without a second charge. Admin-cancelled sessions restore reservations. Stopping or suspending cancels future bookings and restores reservations; deactivation releases capacity. Admin decides existing reservations on pause.
+- Session completion consumes package reservations for all booked users. Admins may reverse completion with minimal correction history. There is no daily per-user attendance workflow.
 
-## Finance requirements — preserve pending audit
+## Package and payment requirements
 
-Do not redesign or modify the calculation engine until its current behavior has been mapped and scenario tests have been agreed. No financial rule may be changed without approval and regression tests.
-
-- Initially forecast the next month's balance from the current month's state; do not show the full next-month charge before that schedule is published.
-- Example: two absences reduced the current payment by two sessions; making up one later produces a next-month forecast of **−40 PLN**.
-- Once the next month is published, show the current month's debt/credit and the next month's charge separately (example: 320 PLN February + 40 PLN January debt = 360 PLN due).
-- Make-up attendance can increase the balance; a subsequent eligible absence must still be able to reduce the next month's payment.
-- The coach can manually adjust a trainee balance. Each adjustment must be attributable and explained in the eventual audit design; exact adjustment semantics need approval.
-- Payment confirmation records method: cash or BLIK.
-- Coach sees payment status by group and participant. A trainee profile shows bookings, absences, make-ups, balance, and the events/calculation explaining it.
-- A planned absence is visually unambiguous in the trainee calendar.
-- Use dated, ordered scenarios for calculation tests, including when a payment occurred relative to publication and booking/absence events.
+- Packages are the sole launch payment model. Monthly balances, debt, forecasts, separate payment-method ledgers, partial payments, payment methods, and in-app refunds are out of scope.
+- Admins create active package offers. Users can view offer session count, list price, percentage discount, final price, eligibility, and expiry terms. Currency is PLN; discounted final prices round to whole złoty.
+- Purchase is arranged outside the app. An admin assigns the selected offer and confirms full payment; the purchase stores offer/price/scope snapshot, confirmation time, and confirming admin. Packages are non-transferable.
+- A package lasts six calendar months from confirmed payment through end of that anniversary date in `Europe/Warsaw`. Expiry continues during pause, suspension, and deactivation; there are no extensions. A covered session must start by expiry. Expiry notices are in-app only.
+- Each offer defines eligible session scope. When several packages qualify, allocate the soonest-expiring eligible one. Admins assign package reservations to upcoming group classes; uncovered upcoming classes are not reserved and alert admins.
+- Reserve package capacity at assignment; consume it only when an admin completes the session, for all booked users. Timely absence and admin cancellation restore the reservation; late cancellation and no-show consume it, without a second charge. Admin completion reversal retains minimal history.
+- Keep payment confirmation on the package purchase record, not a separate payment ledger. No in-app refunds, transfers, or expiry extensions.
+- Future package-rule tests should use dated scenarios, especially expiry, assignment, absence, cancellation, and completion reversal.
 
 ## Profile and privacy requirements
 
-- A trainee profile is established during first registration, but enrollment and required-field policy must be decided before enabling self-service enrollment.
-- Registration questions are open-ended. Ask what the trainee has trained/done before; do not use a beginner/intermediate/advanced selector.
-- Do not collect weight, height, or body measurements during initial registration; measurements are a possible future feature.
-- The coach can view the trainee profile.
-- Injury/health information may be sensitive personal data. Before collecting it in production, define purpose, lawful basis, minimization, access, retention/deletion, and user-facing notice. Do not treat legal/privacy review as already complete.
+- Users may provide optional free-text prior-training history. Admins create structured exercise/goal programs and record completion status/date; users can view but not edit program progress.
+- Users edit display name, optional phone, account-level theme, and language. Admins manage email and roles.
+- Optional injury/constraint notes require explicit user consent and are admin-only for read/edit; remove them when consent is withdrawn. Exact legal retention schedule remains deferred.
+- Account deactivation retains linked history and anonymizes identifiers under an approved retention policy; no user data export is required.
 
 ## UI and calendar
 
-- Mobile-first, responsive, clear, low-clutter interface; support a user-selectable light/dark theme.
+- Mobile-first responsive interface; theme choices are System/Light/Dark with System default. Launch languages are Polish (default) and English.
+- Support current iOS Safari, Android Chrome, and current desktop Chrome/Edge/Firefox/Safari. Require semantic controls, keyboard access, and readable contrast without claiming formal WCAG conformance.
 - Group colors are distinct and consistently applied.
-- Coach and trainee schedule use one month-at-a-time calendar with month navigation, not two stacked month calendars.
-- Trainee Reservations also uses one navigable calendar; selecting a day filters sessions, and a clear action restores all eligible sessions.
-- Coach's next month is a draft with explicit publish action; trainee visibility follows publication.
+- Administrator and user schedules use one month-at-a-time calendar with month navigation, not two stacked month calendars.
+- User Reservations also uses one navigable calendar; selecting a day filters sessions, and a clear action restores all eligible sessions.
+- The next month is an administrator-managed draft with an explicit publish action; user visibility follows publication.
 
-## Explicitly unresolved
+## Open and deferred items
 
-Do not infer vacation behavior. Before implementation decide whether a vacation has a date range, creates absences automatically, affects charges/balance, or requires coach approval. Also resolve: recurring schedule exceptions/timezone, outside-group capacity, booking window start, price source/versioning, enrollment/required profile fields, manual adjustment approval/audit, and health-data lifecycle.
+- Exact legal retention periods and any remaining tenant/deployment secret contract require review; do not invent them.
+- Detailed resource-level permissions, configuration file contract beyond public branding/runtime bootstrap distinction, and implementation details remain to be specified.
+- No vacation requests, SMS MFA, waitlists, WhatsApp integration, in-app refunds, monthly balances, separate make-up entitlements, or user-initiated booking are included at launch.
+- The full decision record is in [`open-requirements-questions.md`](open-requirements-questions.md); keep the overview and conceptual model aligned. The Prisma schema remains provisional and is not approved by this requirements document.
 
 ## Quality and regression expectations
 
-- Every behavior is backed by domain-level tests with explicit timestamps and boundary cases, especially the 16-hour cutoff, published/unpublished month boundaries, group membership/capacity, booking cancellation, and balance transitions.
+- Future implementation must test explicit timestamp boundaries, especially the inclusive 16-hour cutoff, expiry end-of-day, membership/capacity transitions, package allocation, cancellation and completion reversal.
 - Verify persisted data across refreshes and multiple accounts; mocked/local browser state alone is not proof of persistence, backend correctness, or concurrency safety.
-- Regression coverage includes absence, make-up, outside-group reservation/cancellation, capacity, publication, manual balance adjustment, and cash/BLIK recording.
+- Do not add regression assumptions for deferred monthly balances, make-up credits, cash/BLIK, or user booking.
 - Validate mobile and desktop layouts. Distinguish unit/integration/E2E results from manual tenant/database or simulated-state checks; do not claim unrun coverage.
 
 ## Delivery order
 
-1. Review the current app and define the domain model and unresolved policy decisions.
-2. Audit/map existing balance, absence, make-up, and reservation behavior; write scenario tests before changing financial calculations.
-3. Implement data and policy foundations, then coach and trainee workflows.
-4. Verify persistence, permissions, concurrent capacity behavior, responsive UX, and regression scenarios.
+1. Review the product scope, conceptual domain model, and unresolved policy decisions before implementation.
+2. Resolve remaining policy and privacy decisions; document package and schedule edge-case scenarios.
+3. Approve the conceptual model before any Prisma schema or migration work.
+4. Treat runtime implementation and verification as later work requiring separate authorization.

@@ -4,6 +4,10 @@
 
 Training Tracker is an Nx monorepo for a mobile-first installable training-management PWA. Applications are under `apps/`, shared code under `libs/`, and Azure infrastructure under `infra/azure/`. Read `README.md` for current setup/deployment instructions and verify configuration in the relevant project files before changing behavior.
 
+## Documentation language
+
+- Write all project documentation in English, regardless of the language used in requests or discussions. This applies to new documentation and edits to existing documentation; keep code identifiers and established product terms unchanged where appropriate.
+
 ## Toolchain and commands
 
 - Node.js `24.x` is required (`package.json` engine range is `>=24.0.0 <25.0.0`); Yarn `1.22.22` is the package manager.

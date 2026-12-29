@@ -2,6 +2,10 @@
 
 A training tracker for planning, logging, and reviewing workouts.
 
+## Product documentation
+
+[`docs/product-overview.md`](docs/product-overview.md) is the maintained, high-level product and architecture reference. It distinguishes implemented setup from selected/proposed direction and unresolved requirements; the linked specifications and ADRs remain detailed companion documents.
+
 ## Workspace
 
 This repository is an Nx monorepo using Node.js 24, Yarn 1, and TypeScript. Applications live in `apps/` and reusable code lives in `libs/`.
@@ -99,7 +103,7 @@ For Cypress E2E tests, aim to cover **all critical user journeys and their impor
 - PostgreSQL Flexible Server with public networking disabled and a private DNS zone.
 - Application Insights and optional HTTP logging are not configured.
 
-The API currently only returns a health-check response, and the web app is still the Nx starter screen. This infrastructure does not yet provide the training features or database integration. Before production, implement the actual API and use a least-privilege PostgreSQL application role; the template deliberately does not pass the database administrator password to the API.
+The API currently only returns a health-check response, and the web app contains prototype/mock views rather than production training workflows. This infrastructure does not yet provide those features or a completed database integration. Before production, implement the actual API and use a least-privilege PostgreSQL application role; the template deliberately does not pass the database administrator password to the API. See the [product overview](docs/product-overview.md) for the distinction between current setup and planned product behavior.
 
 ### Provision Azure resources
 
@@ -120,7 +124,7 @@ Run the integration test against a disposable PostgreSQL database where the conn
 POSTGREST_ROLES_TEST_DATABASE_URL='postgresql://...' bash infra/azure/test-provision-postgrest-roles.sh
 ```
 
-PostgREST is configured to expose only `api` and defaults unauthenticated requests to `web_anon`, which has no table privileges by default. This is a separate HTTPS endpoint, not a NestJS proxy; configure the PWA or NestJS client deliberately before exposing data. Authenticated access requires an issuer to create compatible JWTs and narrowly scoped PostgreSQL roles/privileges.
+PostgREST is configured to expose only `api` and defaults unauthenticated requests to `web_anon`, which has no table privileges by default. It is a separately provisioned endpoint and is not part of the PWA's application-data path. Do not send Entra tokens to its current shared-HMAC configuration or expose application data through it; any future use requires a separate security design. See [ADR 0010](docs/adr/0010-authentication-architecture.md).
 
 ```bash
 read -s PG_ADMIN_PASSWORD

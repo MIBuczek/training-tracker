@@ -5,9 +5,11 @@
 - **Related issues:** [#1](https://github.com/MIBuczek/training-tracker/issues/1), [#2](https://github.com/MIBuczek/training-tracker/issues/2), [#3](https://github.com/MIBuczek/training-tracker/issues/3), [#4](https://github.com/MIBuczek/training-tracker/issues/4), [#5](https://github.com/MIBuczek/training-tracker/issues/5), [#6](https://github.com/MIBuczek/training-tracker/issues/6), [#7](https://github.com/MIBuczek/training-tracker/issues/7), [#8](https://github.com/MIBuczek/training-tracker/issues/8), [#9](https://github.com/MIBuczek/training-tracker/issues/9), [#10](https://github.com/MIBuczek/training-tracker/issues/10)
 - **Decision owners:** Training Tracker maintainers
 
+**Document role:** Authentication-specific architecture decision companion to the [Training Tracker product overview](../product-overview.md), which summarizes the product-wide architecture and current implementation status.
+
 ## Context
 
-The Training Tracker is a React/Vite installable PWA with a NestJS API, Prisma/PostgreSQL persistence, and a separately configured PostgREST service. Authentication is not yet implemented. The product needs Google and Microsoft sign-in, server-enforced local roles, a safe account-linking policy, and a defined session experience. Entra External ID is the selected identity broker; SMS is intended only as an Entra-managed second factor when configured, not as a standalone phone-number sign-in method.
+The Training Tracker is a React/Vite installable PWA with a NestJS API, Prisma/PostgreSQL persistence, and a separately configured PostgREST service. Authentication is not yet implemented. The product needs Google and Microsoft sign-in, server-enforced `ADMIN` and `USER` roles, a safe account-linking policy, and a defined session experience. Entra External ID is the selected identity broker; SMS MFA is not in launch scope.
 
 These choices affect the browser's OIDC flow, the API's token audience and validation, local development/testing, and whether PostgREST can accept identity-provider tokens. They should guide implementation issues #1–#4 and related milestone work #5–#9.
 
@@ -37,7 +39,9 @@ The browser does **not** call PostgREST directly. The existing PostgREST configu
 
 ### Local identity and local development
 
-Persist identity by the validated `(issuer, subject)` pair, not by email alone. A matching verified email from another provider must not silently merge accounts; require an authenticated, explicit account-linking flow or reject the link with clear support guidance. New-user enrollment and the default local role are server-owned and must be defined before self-enrollment is enabled; no token or browser-supplied role can grant `COACH`. A valid identity with no active local user must not gain access by default; deny access with a generic unauthorized response unless the approved enrollment policy permits provisioning. Disabled or deleted local users are denied access. If provisioning is enabled, create/link the user in an atomic, idempotent operation protected by the unique `(issuer, subject)` constraint so concurrent first sign-ins cannot create duplicate identities.
+Persist identity by the validated `(issuer, subject)` pair, not by email alone. A matching verified email from another provider must not silently merge accounts; link another provider only through an authenticated, explicit account-linking flow. Invitations accept only the exact Entra-verified invitation email. Enrollment remains invitation-only: the admin creates a pending local user, and the first successful sign-in with the matching verified email accepts and activates that same user. A valid identity without an active local user, or a suspended/deactivated user, cannot access protected features; show support guidance directing the user to an administrator. The single local role is `ADMIN` or `USER`, managed by admins and never granted from a browser-supplied value or provider claim.
+
+Bootstrap the first administrator from a deployment-configured email allowlist. Disable the allowlist after successful bootstrap; if all admins lose access, use an operator-led recovery procedure. App name, logo, and theme are supplied through non-secret public runtime JSON, separate from the bootstrap allowlist and other secrets. Any remaining tenant/deployment secret contract must be specified before implementation; do not commit secrets to the repository.
 
 Automated tests must not depend on a live Entra tenant or real SMS. Use deterministic MSAL mocks for web tests and fixed test keys/claims or a controlled test JWKS for API tests. If a local development identity mode is introduced, it must be isolated to non-production configuration and fail closed when production settings are active; never accept unsigned or user-forged test tokens in deployed environments.
 
@@ -75,7 +79,7 @@ This would require reworking the existing PostgREST JWT verification and Postgre
 - The browser is a public OIDC client, so redirect handling, MSAL configuration, origin security, and XSS protections are important.
 - SPA and API registrations, scope consent, redirect URIs, API CORS, environment configuration, and secret/config delivery must be completed and tested per environment.
 - Session persistence across browser restarts is limited by the selected per-tab session-storage behavior; cross-tab behavior relies on the Entra browser session and must be tested on supported mobile browsers.
-- Explicit account linking and safe coach-role administration need product and operational decisions; matching email alone is insufficient.
+- Explicit account linking and safe `ADMIN`/`USER` role assignment need product and operational decisions; matching email alone is insufficient.
 - Offline access to private data is intentionally unsupported. The PWA may cache only public app-shell assets.
 - A BFF or Entra-compatible PostgREST integration would require a new ADR or an amendment after security review.
 
@@ -95,5 +99,5 @@ This would require reworking the existing PostgREST JWT verification and Postgre
 - [ ] Confirm separate SPA and API registrations with a delegated API scope and consent.
 - [ ] Confirm NestJS-only access to application data; PostgREST remains outside the auth boundary.
 - [ ] Confirm phone collection is only tied to an Entra MFA/recovery challenge, not phone-first login.
-- [ ] Confirm local enrollment, explicit account linking, and coach-role governance before enabling enrollment.
+- [ ] Confirm local enrollment, explicit account linking, and `ADMIN`/`USER` role governance before enabling enrollment.
 - [ ] Confirm the local deterministic test-identity approach cannot be enabled in production.
