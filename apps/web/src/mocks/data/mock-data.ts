@@ -22,23 +22,26 @@ export const mockMembers = [
   {
     initials: 'AN',
     name: 'Anna Nowak',
-    status: 'stały',
-    balance: '-40 zł',
-    payment: 'Opłacono · BLIK',
+    status: 'ACTIVE',
+    packageRemaining: '6 / 8',
+    packageExpiry: '30.06.2027',
+    invitationStatus: 'Aktywne konto',
   },
   {
     initials: 'KN',
     name: 'Katarzyna Nowak',
-    status: 'stały',
-    balance: '0 zł',
-    payment: 'Opłacono · Gotówka',
+    status: 'PAUSED',
+    packageRemaining: '4 / 8',
+    packageExpiry: '15.05.2027',
+    invitationStatus: 'Aktywne konto',
   },
   {
     initials: 'MW',
     name: 'Marta Wiśniewska',
-    status: 'stały',
-    balance: '+40 zł',
-    payment: 'Nieopłacono',
+    status: 'ACTIVE',
+    packageRemaining: '0 / 8 (brak pokrycia)',
+    packageExpiry: '—',
+    invitationStatus: 'Wysłano e-mail (wygasa za 5 dni)',
   },
 ];
 
@@ -55,7 +58,7 @@ export const mockCalendarEvents: Record<
 };
 
 export const mockCoachSessions = [
-  { time: '17:10', group: 'Motylki', color: '#8050b5', capacity: 4, booked: 3, price: 60 },
-  { time: '18:15', group: 'Fit Matki', color: '#b43b72', capacity: 6, booked: 5, price: 40 },
-  { time: '19:15', group: 'Stokrotki', color: '#967011', capacity: 6, booked: 6, price: 40 },
+  { time: '17:10', group: 'Motylki', color: '#8050b5', capacity: 4, booked: 3, covered: true },
+  { time: '18:15', group: 'Fit Matki', color: '#b43b72', capacity: 6, booked: 5, covered: false },
+  { time: '19:15', group: 'Stokrotki', color: '#967011', capacity: 6, booked: 6, covered: true },
 ];

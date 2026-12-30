@@ -20,45 +20,26 @@ function GroupTag({ name, color }: { name: string; color: string }) {
 }
 
 function LoginView({ onNavigate }: Pick<MockViewsProps, 'onNavigate'>) {
-  const [mode, setMode] = useState<'email' | 'phone'>('email');
   const { t } = useTranslation();
   return (
     <div className="mock-login-wrap">
       <section className="mock-card">
         <h2>{t('login.heading')}</h2>
-        <p className="mock-muted">{t('login.description')}</p>
-        <div className="mock-segmented" aria-label={t('login.method')}>
-          <button className={mode === 'email' ? '' : 'secondary'} onClick={() => setMode('email')}>
-            {t('login.email')}
+        <p className="mock-muted">
+          Zaloguj się przez Microsoft Entra External ID (Google lub Microsoft). Pierwsze logowanie
+          wymaga konta z zaproszenia z dokładnie tym samym zweryfikowanym adresem e-mail.
+        </p>
+        <div className="mock-actions" style={{ flexDirection: 'column', gap: '0.5rem' }}>
+          <button className="mock-full-button" onClick={() => onNavigate('client')}>
+            Kontynuuj przez Google
           </button>
-          <button className={mode === 'phone' ? '' : 'secondary'} onClick={() => setMode('phone')}>
-            {t('login.phone')}
+          <button className="mock-full-button secondary" onClick={() => onNavigate('client')}>
+            Kontynuuj przez Microsoft
           </button>
         </div>
-        {mode === 'email' ? (
-          <>
-            <label>
-              {t('login.emailAddress')}
-              <input className="mock-input" type="email" placeholder="anna@example.pl" />
-            </label>
-            <label>
-              {t('login.password')}
-              <input className="mock-input" type="password" placeholder="••••••••" />
-            </label>
-          </>
-        ) : (
-          <>
-            <label>
-              {t('login.phoneNumber')}
-              <input className="mock-input" type="tel" placeholder="+48 000 000 000" />
-            </label>
-            <p className="mock-muted">{t('login.smsNotice')}</p>
-          </>
-        )}
-        <button className="mock-full-button" onClick={() => onNavigate('client')}>
-          {t('login.submit')}
-        </button>
-        <p className="mock-muted mock-center">{t('login.invitation')}</p>
+        <p className="mock-muted mock-center">
+          Zaproszenia wygasają po 7 dniach. Brak logowania hasłem i SMS w wersji startowej.
+        </p>
       </section>
     </div>
   );
@@ -93,7 +74,7 @@ function ClientView() {
           </span>
           <span>
             <i style={{ background: '#967011' }} />
-            Odrabianie (Stokrotki)
+            Stokrotki
           </span>
           <span>
             <i className="absence-dot">×</i>
@@ -148,35 +129,36 @@ function ClientView() {
             <b>śr., 13 stycznia, 18:15</b> · <GroupTag name="Fit Matki" color="#b43b72" />
             <br />
             <small>
-              <span className="mock-status warning">Planowana nieobecność (≥16 h)</span> · do
-              odrobienia
+              <span className="mock-status warning">Planowana nieobecność (≥16 h)</span> · rezerwacja
+              pakietu przywrócona
             </small>
           </div>
-          <button className="secondary">Przywróć</button>
+          <button className="secondary">Wycofaj nieobecność</button>
         </div>
       </section>
       <section className="mock-card">
-        <h2>Twój miesiąc</h2>
+        <h2>Twój pakiet</h2>
         <div className="mock-tiles">
           <div className="mock-tile primary">
-            <small>Do zapłaty</small>
-            <b>160 zł</b>
+            <small>Pozostało w pakiecie</small>
+            <b>6 / 8</b>
           </div>
           <div className="mock-tile">
-            <small>Wpłacono</small>
-            <b>160 zł</b>
+            <small>Ważny do</small>
+            <b>30.06.2027</b>
           </div>
           <div className="mock-tile">
-            <small>Do odrobienia</small>
-            <b>1</b>
+            <small>Zakres</small>
+            <b>Grupowe</b>
           </div>
           <div className="mock-tile">
-            <small>Prognoza salda na kolejny miesiąc</small>
-            <b className="negative">-40 zł</b>
+            <small>Status płatności</small>
+            <b>Potwierdzona</b>
           </div>
         </div>
         <small className="mock-muted">
-          Prognoza uwzględnia zarezerwowane odrobienia. To fikcyjne dane demonstracyjne.
+          Pakiet obowiązuje 6 miesięcy od potwierdzenia płatności (Europe/Warsaw). Brak salda
+          miesięcznego i odrabiania w wersji startowej.
         </small>
       </section>
     </>
@@ -184,6 +166,7 @@ function ClientView() {
 }
 
 function ProfileView() {
+  const [withdrawalRequested, setWithdrawalRequested] = useState(false);
   return (
     <section className="mock-card">
       <div className="mock-person">
@@ -191,40 +174,63 @@ function ProfileView() {
         <div>
           <h2>Anna Nowak</h2>
           <small>
-            <GroupTag name="Fit Matki" color="#b43b72" /> · stały · anna@example.pl · +48 500 000
-            100
+            <GroupTag name="Fit Matki" color="#b43b72" /> · ACTIVE · rola: USER · anna@example.pl ·
+            +48 500 000 100
           </small>
         </div>
       </div>
       <fieldset>
-        <legend>Twoje cele i doświadczenie (opcjonalnie)</legend>
-        <label>
-          Co chcesz osiągnąć dzięki treningom?
-          <textarea defaultValue="Chcę wrócić do regularnego ruchu i wzmocnić plecy po pracy przy biurku." />
-        </label>
-        <label>
-          Co do tej pory trenowałaś?
-          <textarea defaultValue="Kiedyś biegałam rekreacyjnie, przez ostatni rok głównie spacery i joga w domu." />
-        </label>
-        <label>
-          Aktywność poza treningami
-          <textarea defaultValue="2–3 razy w tygodniu długi spacer." />
-        </label>
+        <legend>Twoje ustawienia</legend>
+        <div className="mock-profile-grid">
+          <label>
+            Nazwa wyświetlana
+            <input className="mock-input" defaultValue="Anna Nowak" />
+          </label>
+          <label>
+            Telefon (opcjonalnie)
+            <input className="mock-input" type="tel" defaultValue="+48 500 000 100" />
+          </label>
+          <label>
+            Motyw
+            <select className="mock-input" defaultValue="system">
+              <option value="system">System</option>
+              <option value="light">Jasny</option>
+              <option value="dark">Ciemny</option>
+            </select>
+          </label>
+          <label>
+            Język
+            <select className="mock-input" defaultValue="pl">
+              <option value="pl">Polski</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+        </div>
       </fieldset>
       <fieldset>
-        <legend>Kontuzje i ograniczenia (opcjonalnie)</legend>
-        <label className="mock-checkbox">
-          <input type="checkbox" defaultChecked /> Zgoda na udostępnienie informacji o zdrowiu
-          trenerowi.
-        </label>
-        <label>
-          Czy masz kontuzje lub ograniczenia ruchowe?
-          <textarea defaultValue="Okresowy ból lewego kolana przy głębokich przysiadach." />
-        </label>
-        <small className="mock-muted">Dane zdrowotne w tej makiecie są fikcyjne.</small>
+        <legend>Historia i plan (tylko do odczytu — wpisuje administrator)</legend>
+        <p className="mock-muted">
+          <b>Wcześniejsze treningi:</b> Kiedyś biegałam rekreacyjnie, przez ostatni rok głównie
+          spacery i joga w domu.
+        </p>
+        <p className="mock-muted">
+          <b>Cel programu:</b> Wzmocnienie pleców i powrót do regularnego ruchu.
+        </p>
       </fieldset>
-      <button onClick={() => window.alert('Profil zapisany (makieta).')}>
-        Zapisz profil (makieta)
+      <fieldset>
+        <legend>Zgoda na notatki o kontuzjach / ograniczeniach</legend>
+        <p className="mock-muted">
+          Treść notatek widzi i edytuje wyłącznie administrator. Status zgody:{' '}
+          <b>{withdrawalRequested ? 'Wycofanie oczekuje na decyzję' : 'Aktywna'}</b>.
+        </p>
+        {!withdrawalRequested && (
+          <button className="secondary" onClick={() => setWithdrawalRequested(true)}>
+            Poproś o wycofanie zgody
+          </button>
+        )}
+      </fieldset>
+      <button onClick={() => window.alert('Ustawienia profilu zapisane (makieta).')}>
+        Zapisz ustawienia (makieta)
       </button>
     </section>
   );
@@ -243,7 +249,7 @@ function DetailsView({ onNavigate }: Pick<MockViewsProps, 'onNavigate'>) {
         Trening grupowy — <GroupTag name="Stokrotki" color="#967011" />
       </h2>
       <p>
-        <b>Środa, 20 stycznia 2027, 19:15</b> · cena bazowa: 40 zł
+        <b>Środa, 20 stycznia 2027, 19:15</b> · strefa Europe/Warsaw
       </p>
       <div className="mock-tiles">
         <div className="mock-tile">
@@ -251,23 +257,24 @@ function DetailsView({ onNavigate }: Pick<MockViewsProps, 'onNavigate'>) {
           <b>4 / 6</b>
         </div>
         <div className="mock-tile">
-          <small>Odrabianie</small>
-          <b>Dozwolone</b>
+          <small>Pokrycie pakietem</small>
+          <b>Przypisano</b>
         </div>
         <div className="mock-tile">
-          <small>Do odrobienia</small>
-          <b>1</b>
+          <small>Twoja rezerwacja</small>
+          <b>Aktywna</b>
         </div>
       </div>
       <div className="mock-notice">
-        Zwykłą nieobecność można zgłosić najpóźniej <b>16 h przed zajęciami</b>. Działania w tym
-        widoku są tylko demonstracyjne.
+        Nieobecność zgłoszoną najpóźniej <b>16 h przed zajęciami</b> przywraca rezerwację pakietu.
+        Użytkownicy nie zapisują się samodzielnie na zajęcia.
       </div>
+      <p className="mock-muted">
+        <b>Uczestnicy (bez statusów innych osób):</b> Anna Nowak, Katarzyna Nowak, Marta
+        Wiśniewska, Ewa Kowalska
+      </p>
       <div className="mock-actions">
-        <button onClick={() => window.alert('Zapisano na odrabianie (makieta).')}>
-          Zapisz się na odrabianie
-        </button>
-        <button className="secondary">Wypisz się z treningu</button>
+        <button className="secondary">Zgłoś nieobecność</button>
       </div>
     </section>
   );
@@ -282,7 +289,7 @@ function CoachView() {
             <small>Poniedziałek, 11 stycznia 2027</small>
             <h2>Dzisiejsze treningi i obłożenie</h2>
           </div>
-          <span className="mock-pill">Podgląd trenera</span>
+          <span className="mock-pill">Panel ADMIN</span>
         </div>
         {mockCoachSessions.map((session) => (
           <article
@@ -294,7 +301,8 @@ function CoachView() {
             <div className="mock-session-main">
               <GroupTag name={session.group} color={session.color} />
               <small>
-                Limit: {session.capacity} · {session.price} zł
+                Limit: {session.capacity} ·{' '}
+                {session.covered ? 'Pokryte pakietami' : 'Uwaga: brak pokrycia'}
               </small>
               <div className="mock-progress">
                 <i
@@ -315,13 +323,36 @@ function CoachView() {
         ))}
       </section>
       <section className="mock-card">
+        <h2>Alerty administratora</h2>
+        <div className="mock-session-row">
+          <div>
+            <b>Fit Matki — 18:15</b>
+            <br />
+            <small className="mock-muted">
+              1 uczestnik nie ma przypisanego pakietu na nadchodzące zajęcia.
+            </small>
+          </div>
+          <span className="mock-status warning">Brak pokrycia</span>
+        </div>
+        <div className="mock-session-row">
+          <div>
+            <b>Kolejka e-mail (DLQ)</b>
+            <br />
+            <small className="mock-muted">
+              Wyczerpano ponowienia dla 1 powiadomienia o odwołaniu.
+            </small>
+          </div>
+          <button className="secondary">Ponów</button>
+        </div>
+      </section>
+      <section className="mock-card">
         <h2>Grafik kolejnego miesiąca</h2>
         <div className="mock-session-row">
           <div>
             <b>Luty 2027</b>
             <br />
             <small className="mock-muted">
-              Wersja robocza — niewidoczna dla podopiecznych do czasu publikacji.
+              Wersja robocza — niewidoczna dla użytkowników do czasu publikacji.
             </small>
           </div>
           <button className="secondary">Przejdź do publikacji</button>
@@ -351,30 +382,36 @@ function GroupView() {
           <h2>
             <GroupTag name="Fit Matki" color="#b43b72" />
           </h2>
-          <small>Pon i śr, 18:15 · Limit 6 osób · 3/4 opłacone</small>
+          <small>Pon i śr, 18:15 · Limit 6 osób (zakres 3–8)</small>
         </div>
         <div className="mock-actions">
-          <button onClick={() => setInviteOpen(!inviteOpen)}>+ Dodaj uczestnika</button>
+          <button onClick={() => setInviteOpen(!inviteOpen)}>+ Zaproś użytkownika</button>
           <button className="secondary">Edycja grupy</button>
         </div>
       </div>
       {inviteOpen && (
         <div className="mock-invite">
-          <h3>Zaproś do grupy (makieta)</h3>
+          <h3>Nowe zaproszenie (nie przypisuje grupy automatycznie)</h3>
           <div className="mock-profile-grid">
             <label>
-              Imię i nazwisko
-              <input className="mock-input" placeholder="Janina Testowa" />
+              E-mail (wymagany)
+              <input className="mock-input" type="email" placeholder="janina@example.pl" />
             </label>
             <label>
-              Telefon
-              <input className="mock-input" placeholder="+48 000 000 000" />
+              Rola (niezmienna po utworzeniu)
+              <select className="mock-input" defaultValue="USER">
+                <option value="USER">USER</option>
+                <option value="ADMIN">ADMIN</option>
+              </select>
             </label>
           </div>
-          <button>Generuj link zaproszenia</button>
+          <div className="mock-actions">
+            <button>Wyślij e-mail z zaproszeniem</button>
+            <button className="secondary">Kopiuj link (WhatsApp)</button>
+          </div>
         </div>
       )}
-      <h3>Uczestnicy</h3>
+      <h3>Członkowie</h3>
       {mockMembers.map((member) => (
         <div className="mock-session-row" key={member.name}>
           <div className="mock-person">
@@ -383,15 +420,16 @@ function GroupView() {
               <b>{member.name}</b>
               <br />
               <small>
-                {member.status} · Saldo: {member.balance}
+                {member.status} · Pakiet: {member.packageRemaining} (ważny do {member.packageExpiry}
+                )
               </small>
             </div>
           </div>
           <div className="mock-actions">
             <span
-              className={`mock-status ${member.payment.startsWith('Nie') ? 'warning' : 'success'}`}
+              className={`mock-status ${member.packageRemaining.startsWith('0') ? 'warning' : 'success'}`}
             >
-              {member.payment}
+              {member.invitationStatus}
             </span>
             <button className="secondary">Profil</button>
           </div>
